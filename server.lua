@@ -87,7 +87,7 @@ RegisterNetEvent('pvp_lung:server:addDive', function(seconds)
     local row = loadRow(citizenid)
     local previousMax = row.maxSeconds
     row.diveSeconds = row.diveSeconds + math.floor(seconds)
-    row.maxSeconds = maxFromDive(row.diveSeconds)
+    row.maxSeconds = math.max(row.maxSeconds, maxFromDive(row.diveSeconds))
     saveRow(citizenid)
 
     if row.maxSeconds > previousMax then
@@ -103,4 +103,26 @@ AddEventHandler('playerDropped', function()
         progress[citizenid] = nil
     end
     playerCitizen[source] = nil
+end)
+
+exports('GetMaxSeconds', function(src)
+    local citizenid = charId(src)
+    if not citizenid then return Config.StartSeconds end
+    return loadRow(citizenid).maxSeconds
+end)
+
+exports('AddBonusSecond', function(src)
+    local citizenid = charId(src)
+    if not citizenid then return Config.StartSeconds end
+
+    local row = loadRow(citizenid)
+    if row.maxSeconds >= Config.MaxSeconds then
+        return row.maxSeconds
+    end
+
+    row.maxSeconds = clampMax(row.maxSeconds + 1)
+    saveRow(citizenid)
+    TriggerClientEvent('pvp_lung:client:setCapacity', src, row.maxSeconds)
+    exports['nd-pvp-bridge']:Notify(src, ('Lungenvolumen: %d Sekunden'):format(row.maxSeconds), 'success')
+    return row.maxSeconds
 end)
