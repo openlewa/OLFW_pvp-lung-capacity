@@ -2,6 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 
 name 'pvp-lung-capacity'
+author 'openlewa'
 description 'Underwater lung volume HUD that unlocks more breath by diving'
 version '1.0.0'
 lua54 'yes'
